@@ -8,9 +8,9 @@ using System.Text;
 using System.Linq;
 using Microsoft.Win32;
 using System.Windows.Forms;
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1")]
 class Launcher {
  const string expected="f9c6434171c995bd32267fc5e590393dbda527a03ffbf06650ff58407f819074";
  const string game="Ride-Win64-Shipping.exe", marker="RideMenu-v01.marker";
@@ -45,7 +45,7 @@ class Launcher {
      throw new IOException("Обнаружена ссылка. Операция остановлена: "+name);
  }
  static void Validate(string bin){
-   foreach(string f in new[]{"ue4ss",@"ue4ss\Mods",@"ue4ss\Mods\RideMenu",@"ue4ss\Mods\RideMenu\Scripts",@"ue4ss\Mods\RideMenu\Scripts\main.lua",@"ue4ss\Mods\mods.txt","dwmapi.dll"})AssertPlain(P(bin,f));
+   foreach(string f in new[]{"ue4ss",@"ue4ss\Mods",@"ue4ss\Mods\RideMenu",@"ue4ss\Mods\RideMenu\RidePanel2.exe",@"ue4ss\Mods\RideMenu\Scripts",@"ue4ss\Mods\RideMenu\Scripts\main.lua",@"ue4ss\Mods\mods.txt","dwmapi.dll"})AssertPlain(P(bin,f));
  }
  static void Install(string bin){
    Validate(bin);
@@ -60,12 +60,19 @@ class Launcher {
      Directory.CreateDirectory(P(staging,"Scripts"));
      File.WriteAllText(P(staging,marker),"v01");
      File.WriteAllText(P(tmp,@"ue4ss\Mods\mods.txt"),"RideMenu : 1\r\n");
+     File.Copy("RidePanel2.exe",P(staging,"RidePanel2.exe"));
      File.Copy("main.lua",P(staging,@"Scripts\main.lua"));
      Directory.Move(P(tmp,"ue4ss"),ue);
      try{File.Move(P(tmp,"dwmapi.dll"),dll);}catch{Directory.Move(ue,P(tmp,"ue4ss"));throw;}
      DeleteEmpty(tmp);
    }else{
      if(!File.Exists(dll)||!File.Exists(P(ue,"UE4SS.dll")))throw new Exception("Установка повреждена. Запусти Uninstall.exe, затем Install.exe.");
+     string panel=P(mod,"RidePanel2.exe");
+     if(!Same("RidePanel2.exe",panel)){
+       string tempPanel=panel+"."+Guid.NewGuid();
+       File.Copy("RidePanel2.exe",tempPanel);
+       if(File.Exists(panel))File.Replace(tempPanel,panel,null);else File.Move(tempPanel,panel);
+     }
      string dst=P(mod,@"Scripts\main.lua");
      if(!Same("main.lua",dst)){
        string tmp=dst+"."+Guid.NewGuid();
@@ -83,6 +90,11 @@ class Launcher {
    if(File.Exists(script)){
      if(Same(script,"main.lua"))File.Delete(script);
      else File.Move(script,script+"."+Guid.NewGuid()+".bak");
+   }
+   string panel=P(mod,"RidePanel2.exe");
+   if(File.Exists(panel)){
+     if(Same(panel,"RidePanel2.exe"))File.Delete(panel);
+     else File.Move(panel,panel+"."+Guid.NewGuid()+".bak");
    }
    File.Delete(flag);DeleteEmpty(P(mod,"Scripts"));DeleteEmpty(mod);
    bool clean=other.All(l=>String.IsNullOrWhiteSpace(l))&&!Directory.Exists(mod);
@@ -126,10 +138,7 @@ class Launcher {
        string note=Remove(bin);if(!test)MessageBox.Show(note,"RideMenu");return 0;
      }
      Install(bin);if(test||args.Contains("install-only"))return 0;
-     if(exe=="install"&&MessageBox.Show("Установлено! Дальше запускай игру через Play.exe из этой папки.\n\nInsert — меню   •   F5 — каталог\nЗапустить сейчас?","RideMenu 1.0.0",MessageBoxButtons.YesNo)!=DialogResult.Yes)return 0;
-     string temp=Environment.GetEnvironmentVariable("TEMP");
-     File.WriteAllText(P(temp,"RideMenu.state"),"OFF");
-     if(Process.GetProcessesByName("RidePanel2").Length==0)Process.Start(new ProcessStartInfo(P(root,"RidePanel2.exe")){WorkingDirectory=temp,UseShellExecute=false});
+     if(exe=="install"&&MessageBox.Show("Установлено! Теперь можно запускать игру прямо из Steam.\n\nInsert — меню   •   F5 — каталог\nЗапустить сейчас?","RideMenu 1.0.1",MessageBoxButtons.YesNo)!=DialogResult.Yes)return 0;
      Process.Start("steam://rungameid/3949040");return 0;
    }catch(Exception e){if(test||args.Contains("install-only"))File.WriteAllText("test-error07.txt",e.ToString());else MessageBox.Show(e.Message,"RideMenu");return 1;}
  }

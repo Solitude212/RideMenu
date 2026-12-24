@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Globalization;
 
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1")]
 class PanelRV : Form {
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
@@ -98,7 +98,7 @@ class PanelRV : Form {
    for(int i=0;i<3;i++){int x=157+i*13;box(new[]{0xFA6542,0xFF9349,0xFFD372}[i],x,13,8,37);}
    g.Restore(state);
    text("М Е Н Ю   Х О С Т А",gold,24,87,160,12,true);
-   text("v1.0.0",muted,172,87,62,13,true,0,"Consolas");
+   text("v1.0.1",muted,172,87,62,13,true,0,"Consolas");
    text("Клик по клавише — сменить бинд",muted,24,106,285,12);
  }
  void icon(int i,int x,int y,int c){
@@ -724,9 +724,14 @@ new Entry("Ракетное кресло","chair",3),
        sheet.Save("menus.png",System.Drawing.Imaging.ImageFormat.Png);
       }return;
     }
+    Directory.SetCurrentDirectory(Environment.GetEnvironmentVariable("TEMP"));
+    bool first;
+    using(var single=new System.Threading.Mutex(true,@"Local\RideMenu.Panel.3949040",out first)){
+    if(!first)return;
     var t=new Timer();t.Interval=60;t.Tick+=panel.update;t.Start();
     var a=new Timer();a.Interval=16;a.Tick+=panel.ease;a.Start();
     Application.Run();t.Dispose();a.Dispose();
+    }
    }
  }
 }

@@ -1,5 +1,5 @@
 local token=""
--- RideMenu v1.0.0
+-- RideMenu v1.0.1
 local statusPath = os.getenv("TEMP").."/RideMenu.state"
 local shown,mark,confirm = false,nil,nil
 local function display(message)
@@ -696,4 +696,23 @@ RegisterKeyBind(Key.INS,function()
     end)
 end)
 display("OFF")
-print("[RideMenu] v1.0.0 Ready INSERT\n")
+print("[RideMenu] v1.0.1 Ready INSERT\n")
+-- The panel runs only for this game session. No login or startup tasks.
+local function startPanel()
+    local panel
+    local paths={[[.\ue4ss\Mods\RideMenu\RidePanel2.exe]],[[.\Mods\RideMenu\RidePanel2.exe]]}
+    if debug and debug.getinfo then
+        local dir=debug.getinfo(1,"S").source:gsub("/","\\"):match("^@(%a:\\.+\\RideMenu)\\Scripts\\main%.lua$")
+        if dir and not dir:find('[%%!"\r\n]') then table.insert(paths,1,dir.."\\RidePanel2.exe") end
+    end
+    for _,path in ipairs(paths) do
+        local f=io.open(path,"rb")
+        if f then f:close();panel=path;break end
+    end
+    if not panel then error("RidePanel2.exe not found") end
+    local ok,reason,code=os.execute('start "" /b "'..panel..'"')
+    if not ok then error(tostring(reason).." "..tostring(code)) end
+    print("[RideMenu] Panel launch requested\n")
+end
+local started,why=pcall(startPanel)
+if not started then print("[RideMenu] Panel start failed: "..tostring(why).."\n") end
