@@ -1,5 +1,5 @@
 local token=""
--- RideMenu v07
+-- RideMenu v071
 local statusPath = os.getenv("TEMP").."/RideMenu.state"
 local shown,mark,confirm = false,nil,nil
 local function display(message)
@@ -285,47 +285,6 @@ local function toggleGod(s,p)
     keepGod(s,s.god)
     return s.god and "Защита активна до отключения" or "Ошибка защиты"
 end
-local stock={
-    {"Бургер","Misc/Food/Burger/BP_Interactable_Burger"},
-    {"Колесо","BP_Interactable_Wheel"},
-    {"Дрель","BP_Interactable_PowerDrill"},
-    {"Ремонтный инструмент","BP_Interactable_RepairTool_01"},
-    {"Опора лебёдки","WinchPole/BP_Interactable_WinchPole"}
-}
-local item,quantity=1,1
-local amounts={1,5,10,25}
-local function supply(key,p)
-    local w=p:GetWorld()
-    local gs=w.GameState
-    if not valid(gs) or not p:IsA(StaticFindObject("/Script/Ride.RGFirstPersonCharacter")) then return "Выйди из транспорта" end
-    if key==10 then quantity=quantity%#amounts+1 end
-    if key==8 then item=item%#stock+1 end
-    if key==6 or key==7 then
-        local field=key==6 and "EpiPen" or "Parts"
-        local before=gs[field]
-        local add=math.min(amounts[quantity],999-before)
-        if add<=0 then return "Достигнут лимит меню" end
-        if key==6 then p:Server_UpdateEpiPenCount(add) else p:Server_UpdatePartsCount(add) end
-        local diff=gs[field]-before
-        if diff<=0 then return "Счётчик не изменился" end
-        gs:ForceNetUpdate()
-        return (key==6 and "Эпинефрин" or "Скрап").."  +"..diff.."   /   всего "..gs[field]
-    end
-    if key==9 then
-        if valid(p:GetAttachParentActor()) or p:IsDead() or p.IsRagdoll then return "Встань на ноги вне транспорта" end
-        local path=stock[item][2]
-        local class=StaticFindObject("/Game/Ride/Interactables/"..path.."."..path:match("[^/]+$").."_C")
-        if not valid(class) then return "Предмет не загружен на карте" end
-        local v=pos(p)
-        local dir=p:GetActorForwardVector()
-        v.X=v.X+dir.X*140; v.Y=v.Y+dir.Y*140; v.Z=v.Z+25
-        local a=w:SpawnActor(class,v,{Pitch=0,Yaw=p:K2_GetActorRotation().Yaw,Roll=0})
-        if not valid(a) then return "Не удалось создать предмет" end
-        return "Перед тобой  /  "..stock[item][1]
-    end
-    return "Эпинефрин  "..gs.EpiPen.."     Скрап  "..gs.Parts
-end
-
 local function playerMenu(key,p)
     if key==8 then unprotect(); return "Режимы игрока выключены" end
     if key~=6 and key~=7 then return "Действует на своего персонажа" end
@@ -556,7 +515,7 @@ local function action(key)
     if not shown then return "OFF" end
     local p,w=context()
     if not p then
-        if key==4 then page=(page+1)%6 end
+        if key==4 then page=(page+1)%5 end
         mark,confirm=nil,nil
         return "Нужна своя сессия и персонаж"
     end
@@ -569,9 +528,8 @@ local function action(key)
         personal={level=w,slot=personal.slot}
     end
     if personal.request~=key then personal.request=nil end
-    if key==4 then page=(page+1)%6; armed=nil; confirm=nil end
+    if key==4 then page=(page+1)%5; armed=nil; confirm=nil end
     if page==3 then return saves(key,p) end
-    if page==5 then return supply(key,p) end
     if page==4 then return playerMenu(key,p) end
     if page==2 then return prank(key,p,w) end
     if key==3 or key==10 then return "Выбери вкладку" end
@@ -681,7 +639,7 @@ end
 local function dispatch(i)
     if i==5 and shown then closePanel();return end
     if not shown and i~=5 then return end
-    if i>=20 and i<=25 then page=(i-20+5)%6;i=4 end
+    if i>=20 and i<=24 then page=(i-20+4)%5;i=4 end
     local ok,result
     if i==30 then
         catalog=not catalog;confirm=nil;armed=nil;personal.request=nil
@@ -694,7 +652,7 @@ local function dispatch(i)
     if i==5 and shown then setMouse(true) end
     seq=seq+1
     token=tostring(os.time()).."-"..seq
-    local detail=page==3 and tostring(personal.slot) or page==5 and (amounts[quantity].."~"..stock[item][1]) or name
+    local detail=page==3 and tostring(personal.slot) or name
     local status=ok and result or "Ошибка  /  см. UE4SS.log"
     display((catalog and 6 or page).."|"..(page==4 and playerFlags() or flags()).."|"..detail.."|"..status.."|"..token)
     print("[RideMenu] tab="..page.." cmd="..i.." "..status.."\n")
@@ -705,7 +663,7 @@ local function check()
     local id,n=readFile(".cmd"):match("^(%d+%-%d+):(%d+)$")
     if id==token then
         local i=tonumber(n)
-        if (i>=3 and i<=10) or (i>=20 and i<=25) or i==30 or (catalog and i>=1000 and i<100000) then dispatch(i) end
+        if (i>=3 and i<=10) or (i>=20 and i<=24) or i==30 or (catalog and i>=1000 and i<100000) then dispatch(i) end
     end
 end
 local generation=0
@@ -738,4 +696,4 @@ RegisterKeyBind(Key.INS,function()
     end)
 end)
 display("OFF")
-print("[RideMenu] v07 Ready INSERT\n")
+print("[RideMenu] v071 Ready INSERT\n")

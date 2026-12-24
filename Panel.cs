@@ -95,7 +95,7 @@ class PanelRV : Form {
    for(int i=0;i<3;i++){int x=157+i*13;box(new[]{0xFA6542,0xFF9349,0xFFD372}[i],x,13,8,37);}
    g.Restore(state);
    text("М Е Н Ю   Х О С Т А",gold,24,87,160,12,true);
-   text("v0.7",muted,172,87,62,13,true,0,"Consolas");
+   text("v0.7.1",muted,172,87,62,13,true,0,"Consolas");
    text("Клик по клавише — сменить бинд",muted,24,106,285,12);
  }
  void icon(int i,int x,int y,int c){
@@ -113,7 +113,7 @@ class PanelRV : Form {
    box(0x0D151E,x,y-12,46,29,7);box(0x293745,x,y-13,46,27,7);edge(0x43505D,x+.5f,y-12.5f,45,26,6);
    text(key,c,x,y+1,46,key.Length>3?13:15,true,1,"Consolas");
  }
- string[] tabs={"Поездка","Автодом","Тролл","Сейвы","Игрок","Предметы"};
+ string[] tabs={"Поездка","Автодом","Тролл","Сейвы","Игрок"};
  int page,H;string[] fields,items,values,keys;string msg="";
  class Entry{
     public string name,art; public int cat;
@@ -250,7 +250,7 @@ new Entry("Ракетное кресло","chair",3),
  }
  void drawCatalog(){
    int[] list=filtered();
-   text("Снаряжение",cream,18,29,280,25,true);
+   grip(333,26);text("Снаряжение",cream,18,29,280,25,true);
    text(db.Length+" предмет",muted,204,31,140,14);
    box(0x263847,374,12,124,35,8);text("F5   Скрыть",cream,374,29,124,14,true,1);
    for(int i=0;i<5;i++){
@@ -314,13 +314,12 @@ new Entry("Ракетное кресло","chair",3),
  void parse(string value){
    oldFlags=fields==null?"":fields[1];msg=value;fields=value.Split('|');
    token=fields.Length==5?fields[4]:"";
-   if(fields.Length<4 || !int.TryParse(fields[0],out page) || page<0 || page>6){
+   if(fields.Length<4 || !int.TryParse(fields[0],out page) || page<0 || page==5 || page>6){
      fields=new string[]{"0","000","",value};page=0;
    }
    if(page==previous && (page==1||page==4) && fields[1]!=oldFlags)flip.Restart();
    if(previous!=page){flip.Stop();slide.Restart();typing=false;previous=page;}
    if(page==6){H=625;return;}
-   string[] stock=fields[2].Split('~');string count=stock[0];
    keys=new[]{"F6","F7","F8","F9","F10"};values=new string[6];
    switch(page){
     case 1:items=new[]{"Бессмертие автодома","Бесконечное топливо","Суперлебёдка","Сбросить настройки"};break;
@@ -329,19 +328,17 @@ new Entry("Ракетное кресло","chair",3),
     case 3:items=new[]{"Сохранить сессию","Вся группа к чекпоинту","Записать точку","Перейти к точке","Сменить точку"};
       values[0]=values[1]="дважды";values[2]=values[3]="№ "+fields[2];values[4]=fields[2]+" / 3";break;
     case 4:items=new[]{"God Mode","Vanish","Выключить оба режима"};break;
-    case 5:items=new[]{"Эпинефрин","Скрап","Выбрать","Создать перед собой","Количество ресурсов"};
-      values[0]=values[1]="+"+count;values[2]=stock.Length>1?stock[1]:"Бургер";values[4]="×"+count;break;
     default:items=new[]{"Расстояние до автодома","К автодому","Вернуться назад","Поставить на колёса"};values[3]="дважды";break;
    }
    H=204+items.Length*49+107;
  }
  void paint(Graphics canvas){
    g=canvas;g.SmoothingMode=SmoothingMode.AntiAlias;g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
-   box(ink,0,0,W,H);if(page==6){drawCatalog();return;}banner();box(ink,361,93,135,24,9);text("F5  Каталог",gold,361,105,135,14,true,1);
-   for(int i=0;i<6;i++){
-      int x=12+i*82;bool on=i==page;
-      if(on){box(gold,x,119,81,65,12);}
-      icon(i,x+40,139,on?ink:muted);text(tabs[i],on?ink:muted,x-1,167,83,13,true,1);
+   box(ink,0,0,W,H);if(page==6){drawCatalog();return;}banner();grip(244,15);box(ink,361,93,135,24,9);text("F5  Каталог",gold,361,105,135,14,true,1);
+   for(int i=0;i<tabs.Length;i++){
+      int x=13+i*98;bool on=i==page;
+      if(on){box(gold,x,119,96,65,12);}
+      icon(i,x+48,139,on?ink:muted);text(tabs[i],on?ink:muted,x,167,96,14,true,1);
    }
    box(0x192632,14,198,W-28,items.Length*49,14);
    for(int i=0;i<items.Length;i++){
@@ -349,7 +346,7 @@ new Entry("Ракетное кресло","chair",3),
      bool warning=page==2 && i>=4;
      if(i>0)line(0x2C3946,1,30,y-24,486,y-24);
      cap(binding(rowCode(i)),29,y,bind==rowCode(i)?gold:warning?red:cream);
-     text(items[i],warning?red:white,88,y,values[i]==null?389:page==5&&i==2?130:page==2&&i==0?100:275,17,true);
+     text(items[i],warning?red:white,88,y,values[i]==null?389:page==2&&i==0?100:275,17,true);
      if((page==1&&i<3)||(page==4&&i<2)){
        bool on=fields[1].Length>i&&fields[1][i]=='1';
        text(on?"ВКЛ":"ВЫКЛ",on?mint:muted,363,y,64,12,true,2);
@@ -469,28 +466,88 @@ new Entry("Ракетное кресло","chair",3),
  int hit(Point pt){
    if(zoom<=0)return -1;
    int x=(int)(pt.X/zoom),y=(int)(pt.Y/zoom);
-   if(page==6)return catHit(x,y);
+   if(page==6)return y<55&&x<374?60:catHit(x,y);
    if(x>=361&&y>=93&&y<=117)return 30;
-   if(x>=12 && x<504 && y>=119 && y<184)return 20+(x-12)/82;
+   if(y<117)return 60;
+   if(x>=13 && x<503 && y>=119 && y<184)return 20+(x-13)/98;
    if(x>=14 && x<=502 && y>=198 && y<198+49*items.Length)return (x<81?100:0)+rowCode((y-198)/49);
    if(y>=H-46){if(x<76)return 104;if(x<198)return 4;if(x>362)return 5;return 50;}
    return -1;
  }
  void command(int id){
+   if(id==4 && page==4)id=20;
    if(token.Length==0 || token==sent)return;
    try{
       File.WriteAllText("RideMenu.state.cmd",token+":"+id);
       sent=token;notice="";
    }catch(IOException){notice="Команда не отправлена. Повтори";refreshPanel();}
  }
+ bool dragging;
+ Point grab;
+ Rectangle viewport;
+ double px=-1,py=-1;
+ string positionFile {get{return Path.ChangeExtension(settings,"position");}}
+ void readPosition(){
+   try{
+     var parts=File.ReadAllText(positionFile).Split(',');
+     int x,y;
+     if(parts.Length==2&&int.TryParse(parts[0],out x)&&int.TryParse(parts[1],out y)&&x>=0&&x<=100000&&y>=0&&y<=100000){
+       px=x/100000.0;py=y/100000.0;
+     }
+   }catch(IOException){}catch(UnauthorizedAccessException){}
+ }
+ void savePosition(){
+   try{
+     Directory.CreateDirectory(Path.GetDirectoryName(settings));
+     File.WriteAllText(positionFile,Math.Round(px*100000)+","+Math.Round(py*100000));
+   }catch(IOException){}catch(UnauthorizedAccessException){}
+ }
+ Point bounded(int x,int y){
+   return new Point(Math.Max(viewport.Left,Math.Min(x,viewport.Right-Width)),Math.Max(viewport.Top,Math.Min(y,viewport.Bottom-Height)));
+ }
+ Point preferred(){
+   int x=px<0?(int)(30*zoom):(int)Math.Round(px*viewport.Width);
+   int y=py<0?(int)(70*zoom):(int)Math.Round(py*viewport.Height);
+   return bounded(viewport.Left+x,viewport.Top+y);
+ }
+ void movePanel(Point pt){
+   if(viewport.Width<=0||viewport.Height<=0)return;
+   var next=bounded(pt.X-grab.X,pt.Y-grab.Y);
+   px=(next.X-viewport.Left)/(double)viewport.Width;
+   py=(next.Y-viewport.Top)/(double)viewport.Height;
+   targetX=next.X;
+   if(Location!=next)Location=next;
+ }
+ void endDrag(){
+   if(!dragging)return;
+   dragging=false;Capture=false;savePosition();
+ }
+ protected override void OnMouseUp(MouseEventArgs e){
+   if(e.Button==MouseButtons.Left)endDrag();
+   base.OnMouseUp(e);
+ }
+ protected override void OnMouseCaptureChanged(EventArgs e){
+   base.OnMouseCaptureChanged(e);
+   if(dragging&&!Capture)endDrag();
+ }
+ void grip(int x,int y){
+   for(int i=0;i<3;i++)for(int j=0;j<2;j++)dot(cream,x+i*6,y+j*6,1.65f);
+ }
+
  protected override void OnMouseMove(MouseEventArgs e){
-   base.OnMouseMove(e);int h=hit(e.Location);
-   if(h!=hover){glow.Restart();hover=h;Cursor=h<0?Cursors.Default:Cursors.Hand;Invalidate();}
+   base.OnMouseMove(e);if(dragging){movePanel(System.Windows.Forms.Cursor.Position);return;}int h=hit(e.Location);
+   if(h!=hover){glow.Restart();hover=h;Cursor=h==60?Cursors.SizeAll:h<0?Cursors.Default:Cursors.Hand;Invalidate();}
  }
  protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=-1;Invalidate();}
  protected override void OnMouseDown(MouseEventArgs e){
    base.OnMouseDown(e);
    int h=hit(e.Location);
+   if(h==60){
+      if(e.Button==MouseButtons.Left){
+        anim.Stop();Opacity=.99;grab=e.Location;dragging=true;Capture=true;Cursor=Cursors.SizeAll;
+      }else if(e.Button==MouseButtons.Right){px=py=-1;savePosition();Location=preferred();}
+      return;
+   }
    if(e.Button==MouseButtons.Right){bind=-1;notice="";refreshPanel();return;}
    if(e.Button!=MouseButtons.Left || h<0)return;
    if(page==6){catAction(h);return;}
@@ -552,7 +609,7 @@ new Entry("Ракетное кресло","chair",3),
      if(hover==225)r=new RectangleF(215,478,283,48);
      if(hover==220||hover==221)r=new RectangleF(15+(hover-220)*388,397,95,32);
    }else if(hover==30)r=new RectangleF(372,73,129,34);
-   else if(hover>=20&&hover<26)r=new RectangleF(12+(hover-20)*82,119,81,65);
+   else if(hover>=20&&hover<25)r=new RectangleF(13+(hover-20)*98,119,96,65);
    else if(hover==4||hover==104)r=new RectangleF(14,H-43,180,36);
    else if(hover==5)r=new RectangleF(367,H-43,135,36);
    else if(hover==50)r=new RectangleF(198,H-43,164,36);
@@ -570,17 +627,18 @@ new Entry("Ракетное кресло","chair",3),
    foreach(var p in procs){using(p){if(p.Id==pid)active=true;}}
    if(procs.Length>0)started=true;
    else if(started || DateTime.UtcNow>deadline){Application.Exit();return;}
-   playing=active;ride=h;if(!active){bind=-1;notice="";Hide();return;}
+   playing=active;ride=h;if(!active){endDrag();bind=-1;notice="";Hide();return;}
    long now=(long)(DateTime.UtcNow-new DateTime(1970,1,1)).TotalSeconds;
    if(now!=last){try{File.WriteAllText("RideMenu.state.live",now.ToString());last=now;}catch(IOException){}}
    string s;
    try{s=File.ReadAllText("RideMenu.state");}catch(IOException){return;}
-   if(s=="OFF"){bind=-1;hover=-1;notice="";msg="";Hide();return;}
+   if(s=="OFF"){endDrag();bind=-1;hover=-1;notice="";msg="";Hide();return;}
    if(s.Length==0 || s.Split('|').Length!=5)return;
    Rectangle r;if(!GetWindowRect(h,out r))return;
    int height=r.Height-r.Y,width=r.Width-r.X;
    float z=Math.Min(1.4f,Math.Min(height/655f,Math.Min(width/650f,Math.Max(.85f,height/1080f))));
    if(z<.42f){Hide();return;}
+   if(s.StartsWith("5|")){token=s.Split('|')[4];command(20);return;}
    if(s!=msg || zoom!=z){
       notice="";hover=-1;bind=-1;parse(s);zoom=z;render(z);
       Size=pic.Size;
@@ -589,9 +647,11 @@ new Entry("Ракетное кресло","chair",3),
       if(old!=null)old.Dispose();
       Invalidate();
    }
-   targetX=r.X+(int)(30*z);if(Visible && !anim.IsRunning)Left=targetX;
-   Top=r.Y+Math.Min((int)(70*z),Math.Max(0,(height-Height)/2));
-   if(!Visible){foreach(int k in permitted)down[k]=(GetAsyncKeyState(k)&0x8000)!=0;anim.Restart();Left=targetX-18;Opacity=.45;Show();}
+   viewport=new Rectangle(r.X,r.Y,width,height);
+   if(dragging){if((Control.MouseButtons&MouseButtons.Left)==0)endDrag();else movePanel(System.Windows.Forms.Cursor.Position);}
+   Point goal=preferred();targetX=goal.X;
+   if(!dragging&&!anim.IsRunning&&Location!=goal)Location=goal;
+   if(!Visible){foreach(int k in permitted)down[k]=(GetAsyncKeyState(k)&0x8000)!=0;anim.Restart();Left=Math.Max(viewport.Left,targetX-18);Opacity=.45;Show();}
    SetWindowPos(Handle,new IntPtr(-1),0,0,0,0,0x0013);
  }
  void ease(object sender,EventArgs args){
@@ -603,23 +663,33 @@ new Entry("Ракетное кресло","chair",3),
    }
    keyboard();if(!Visible || !anim.IsRunning)return;
    double t=1-Math.Pow(1-Math.Min(1,anim.Elapsed.TotalMilliseconds/180),3);
-   Left=targetX-(int)(18*(1-t));Opacity=.45+.54*t;if(t>=1)anim.Stop();
+   Left=Math.Max(viewport.Left,targetX-(int)(18*(1-t)));Opacity=.45+.54*t;if(t>=1)anim.Stop();
  }
  public PanelRV(){
-   loadKeys();FormBorderStyle=FormBorderStyle.None; StartPosition=FormStartPosition.Manual;
+   loadKeys();readPosition();FormBorderStyle=FormBorderStyle.None; StartPosition=FormStartPosition.Manual;
    TopMost=true;ShowInTaskbar=false;DoubleBuffered=true;Opacity=.99;AutoScaleMode=AutoScaleMode.None;
  }
  void test(){
    try{
      settings=Path.Combine(Path.GetTempPath(),"RideBindTest"+Guid.NewGuid()+".txt");
-     zoom=1;parse("5|000|5~Бургер|Проверка|123-1");
-     if(hit(new Point(482,137))!=25||hit(new Point(93,222))!=6||hit(new Point(40,222))!=106||hit(new Point(45,H-24))!=104||hit(new Point(470,H-20))!=5)throw new Exception("hit");
+     zoom=1;parse("1|000||Проверка|123-1");
+     if(hit(new Point(120,70))!=60||hit(new Point(416,104))!=30)throw new Exception("header");
+     viewport=new Rectangle(-1920,10,1920,1080);Size=new Size(W,H);
+     grab=new Point(25,30);movePanel(new Point(-1460,330));
+     if(Location!=new Point(-1485,300))throw new Exception("drag");
+     savePosition();px=py=-1;readPosition();
+     if(preferred()!=Location)throw new Exception("position");
+     File.Delete(positionFile);
+     movePanel(new Point(9999,9999));if(Right!=0||Bottom!=1090)throw new Exception("clamp");
+     Height=625;if(preferred().Y!=465)throw new Exception("resize");
+     movePanel(new Point(-3000,-500));if(Location!=viewport.Location)throw new Exception("left clamp");
+     if(hit(new Point(482,137))!=24||hit(new Point(93,222))!=6||hit(new Point(40,222))!=106||hit(new Point(45,H-24))!=104||hit(new Point(470,H-20))!=5)throw new Exception("hit");
      if(!assign(6,75)||assign(7,75)||assign(7,45)||assign(7,27))throw new Exception("conflict");
-     defaults(5);loadKeys();
-     if(map[5,6]!=75 || map[4,6]!=117)throw new Exception("persist");
+     defaults(1);loadKeys();
+     if(map[1,6]!=75 || map[4,6]!=117)throw new Exception("persist");
      File.Delete(settings);
      parse("6|000||Test|111-2");zoom=1;
-     if(hit(new Point(70,147))!=210 || hit(new Point(390,505))!=225)throw new Exception("catalog hit");
+     if(hit(new Point(230,25))!=60||hit(new Point(388,25))!=5||hit(new Point(70,147))!=210 || hit(new Point(390,505))!=225)throw new Exception("catalog hit");
      catAction(223);catKey(49);catKey(50);if(qty()!=12)throw new Exception("quantity");
      var all=new System.Collections.Generic.HashSet<int>();
      for(int i=1;i<=4;i++){catAction(200+i);foreach(var id in filtered())all.Add(id);}
@@ -638,12 +708,12 @@ new Entry("Ракетное кресло","chair",3),
       }
       panel.parse("6|000||Выбери предмет и укажи количество|321-2");panel.render(1);
       panel.pic.Save("catalog.png",System.Drawing.Imaging.ImageFormat.Png);
-      string[] sample={"0|000||До автодома  15,8 м","1|101||Трос ×3   /   намотка ×2","2|000|Я (проверка)|Риск гибели. Повтори F3 за 4 с","3|000|2|КП 2   /   Точка 2 записана","4|110||Защита включена  /  сброс урона","5|000|10~Ремонтный инструмент|Эпинефрин  12     Скрап  35"};
+      string[] sample={"0|000||До автодома  15,8 м","1|101||Трос ×3   /   намотка ×2","2|000|Я (проверка)|Риск гибели. Повтори F3 за 4 с","3|000|2|КП 2   /   Точка 2 записана","4|110||Защита включена  /  сброс урона","6|000||Выбери предмет и укажи количество|1-2"};
       using(var sheet=new Bitmap(3*536,2*625)){
        using(var gr=Graphics.FromImage(sheet)){
         gr.Clear(C(0x313E4D));
         foreach(string s in sample){
-         panel.parse(s);panel.render(1);int n=panel.page;
+         panel.parse(s);panel.render(1);int n=panel.page==6?5:panel.page;
          panel.pic.Save("menu-"+n+".png",System.Drawing.Imaging.ImageFormat.Png);
          gr.DrawImageUnscaled(panel.pic,10+(n%3)*536,10+(n/3)*625);
         }

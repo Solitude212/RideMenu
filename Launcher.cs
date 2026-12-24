@@ -123,7 +123,7 @@ class Launcher {
        string note=Remove(bin);if(!test)MessageBox.Show(note,"RideMenu");return 0;
      }
      Install(bin);if(test||args.Contains("install-only"))return 0;
-     if(exe=="install"&&MessageBox.Show("Установлено! Дальше запускай игру через Play.exe из этой папки.\n\nInsert — меню   •   F5 — каталог\nЗапустить сейчас?","RideMenu 0.7",MessageBoxButtons.YesNo)!=DialogResult.Yes)return 0;
+     if(exe=="install"&&MessageBox.Show("Установлено! Дальше запускай игру через Play.exe из этой папки.\n\nInsert — меню   •   F5 — каталог\nЗапустить сейчас?","RideMenu 0.7.1",MessageBoxButtons.YesNo)!=DialogResult.Yes)return 0;
      string temp=Environment.GetEnvironmentVariable("TEMP");
      File.WriteAllText(P(temp,"RideMenu.state"),"OFF");
      if(Process.GetProcessesByName("RidePanel2").Length==0)Process.Start(new ProcessStartInfo(P(root,"RidePanel2.exe")){WorkingDirectory=temp,UseShellExecute=false});

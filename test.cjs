@@ -75,8 +75,10 @@ for i=3,25 do if i~=5 then keys[i]=function()
  cmd=token..":"..i;calls[40]()
 end end end
 keys[45]() assert(mode and p.bShowMouseCursor)
-keys[25]() assert(page==5 and msg:match("^5|"),msg)
-calls[40]() assert(page==5)
+keys[24]() assert(page==4 and msg:match("^4|"),msg)
+calls[40]() assert(page==4)
+keys[4]() assert(page==0)
+keys[25]() assert(page==0)
 keys[20]() assert(page==0)
 keys[45]() assert(not mode and not p.bShowMouseCursor)
 keys[7]() assert(x==0)
@@ -113,24 +115,18 @@ keys[6]() assert(p.DeathDamageThreshold==4) keys[6]() assert(p.DeathDamageThresh
 keys[7]() assert(p.bHidden,msg)
 keys[8]() assert(not p.bHidden and not p.Invulnerable and p.bCanBeDamaged,msg)
 assert(p.DeathDamageThreshold==4)
-keys[4]() keys[6]() keys[7]() assert(w.GameState.EpiPen==2 and w.GameState.Parts==4,msg)
-keys[10]() keys[6]() keys[7]() assert(w.GameState.EpiPen==7 and w.GameState.Parts==9,msg)
-for n=1,5 do keys[8]() keys[9]() assert(spawned==n,msg) end
-host=false;keys[6]() keys[7]() keys[9]() assert(w.GameState.Parts==9 and w.GameState.EpiPen==7 and spawned==5)
-host=true
-keys[4]() x=0
+keys[4]() assert(page==0) x=0
 host=false
 keys[7]() keys[9]() keys[9]() assert(x==0 and flip==1)
 keys[5]() assert(msg=="OFF")
 host=true
 openCatalog() assert(catalog and shown)
-cmd=token..":1025";calls[40]() assert(w.GameState.EpiPen==32,msg)
-cmd=token..":2017";calls[40]() assert(w.GameState.Parts==26,msg)
-cmd=token..":3003";calls[40]() calls[110]() calls[110]() assert(spawned==8,msg)
+cmd=token..":1025";calls[40]() assert(w.GameState.EpiPen==26,msg)
+cmd=token..":2017";calls[40]() assert(w.GameState.Parts==20,msg)
+cmd=token..":3003";calls[40]() calls[110]() calls[110]() assert(spawned==3,msg)
 openCatalog() assert(not shown)
 `
 try{f.load(mock+fs.readFileSync('main.lua','utf8')+tests)();console.log('PASS')}catch(e){console.error(String(e));process.exitCode=1}
-
 
 
 
