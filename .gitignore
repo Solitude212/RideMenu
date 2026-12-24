@@ -1,0 +1,8 @@
+*.exe
+*.zip
+*.tmp
+node_modules/
+test-install*/
+tested-*/
+test-error*.txt
+ui-check.txt
