@@ -1,5 +1,5 @@
 local token=""
--- RideMenu v071
+-- RideMenu v1.0.0
 local statusPath = os.getenv("TEMP").."/RideMenu.state"
 local shown,mark,confirm = false,nil,nil
 local function display(message)
@@ -696,4 +696,4 @@ RegisterKeyBind(Key.INS,function()
     end)
 end)
 display("OFF")
-print("[RideMenu] v071 Ready INSERT\n")
+print("[RideMenu] v1.0.0 Ready INSERT\n")

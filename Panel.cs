@@ -8,6 +8,9 @@ using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Globalization;
 
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0")]
 class PanelRV : Form {
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
@@ -95,7 +98,7 @@ class PanelRV : Form {
    for(int i=0;i<3;i++){int x=157+i*13;box(new[]{0xFA6542,0xFF9349,0xFFD372}[i],x,13,8,37);}
    g.Restore(state);
    text("М Е Н Ю   Х О С Т А",gold,24,87,160,12,true);
-   text("v0.7.1",muted,172,87,62,13,true,0,"Consolas");
+   text("v1.0.0",muted,172,87,62,13,true,0,"Consolas");
    text("Клик по клавише — сменить бинд",muted,24,106,285,12);
  }
  void icon(int i,int x,int y,int c){

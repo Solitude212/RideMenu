@@ -1,6 +1,8 @@
-﻿# RideMenu 0.7.1 · тестовая версия
+﻿# RideMenu 1.0.0
 
 Меню хоста для RV There Yet? на Windows x64. Для одиночной игры и закрытой сессии по договорённости с друзьями. Игра в комплект не входит.
+
+**[Скачать RideMenu 1.0.0 для Windows x64](https://github.com/Solitude212/RideMenu/releases/download/v1.0.0/RideMenu-1.0.0-win-x64.zip)**
 
 ## Установка
 
